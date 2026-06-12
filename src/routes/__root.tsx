@@ -11,6 +11,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { MotionConfig } from "framer-motion";
+import { ReducedMotionProvider, useReducedMotion } from "@/hooks/use-reduced-motion";
 
 function NotFoundComponent() {
   return (
@@ -112,13 +114,25 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function MotionGate({ children }: { children: ReactNode }) {
+  const { reduced } = useReducedMotion();
+  return (
+    <MotionConfig reducedMotion={reduced ? "always" : "never"}>{children}</MotionConfig>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ReducedMotionProvider>
+        <MotionGate>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </MotionGate>
+      </ReducedMotionProvider>
     </QueryClientProvider>
   );
 }
+

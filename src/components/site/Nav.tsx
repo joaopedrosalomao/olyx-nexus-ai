@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Zap, ZapOff } from "lucide-react";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 const links = [
   { href: "#home", label: "Home" },
@@ -15,6 +16,7 @@ const links = [
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { reduced, toggle } = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -44,15 +46,26 @@ export function Nav() {
             ))}
           </ul>
 
-          <div className="hidden xl:block">
-            <a href="#contact" className="btn-neon inline-flex items-center rounded-lg px-4 py-2 text-sm">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggle}
+              aria-pressed={reduced}
+              aria-label={reduced ? "Ativar animações" : "Reduzir animações (modo de baixa animação)"}
+              title={reduced ? "Animações reduzidas: ativadas" : "Reduzir animações"}
+              className="grid h-10 w-10 place-items-center rounded-lg glass text-muted-foreground hover:text-foreground transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {reduced ? <ZapOff size={16} /> : <Zap size={16} />}
+            </button>
+
+            <a href="#contact" className="hidden xl:inline-flex btn-neon items-center rounded-lg px-4 py-2 text-sm">
               Solicitar Demonstração
             </a>
-          </div>
 
-          <button aria-label="Menu" className="xl:hidden grid h-10 w-10 place-items-center rounded-lg glass" onClick={() => setOpen((v) => !v)}>
-            {open ? <X size={18} /> : <Menu size={18} />}
-          </button>
+            <button aria-label="Menu" className="xl:hidden grid h-10 w-10 place-items-center rounded-lg glass" onClick={() => setOpen((v) => !v)}>
+              {open ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </nav>
 
         {open && (

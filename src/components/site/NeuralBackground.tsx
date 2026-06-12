@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 export function NeuralBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { reduced } = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -32,16 +34,17 @@ export function NeuralBackground() {
     resize();
     window.addEventListener("resize", resize);
 
-    const tick = () => {
+    const drawFrame = (animate: boolean) => {
       ctx.clearRect(0, 0, w, h);
 
-      for (const n of nodes) {
-        n.x += n.vx; n.y += n.vy;
-        if (n.x < 0 || n.x > w) n.vx *= -1;
-        if (n.y < 0 || n.y > h) n.vy *= -1;
+      if (animate) {
+        for (const n of nodes) {
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < 0 || n.x > w) n.vx *= -1;
+          if (n.y < 0 || n.y > h) n.vy *= -1;
+        }
       }
 
-      // Lines
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const a = nodes[i], b = nodes[j];
@@ -58,23 +61,30 @@ export function NeuralBackground() {
           }
         }
       }
-      // Nodes
       for (const n of nodes) {
         ctx.fillStyle = "rgba(0, 255, 136, 0.9)";
         ctx.beginPath();
         ctx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      raf = requestAnimationFrame(tick);
     };
-    tick();
+
+    if (reduced) {
+      // Render a single static frame, no animation loop.
+      drawFrame(false);
+    } else {
+      const tick = () => {
+        drawFrame(true);
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    }
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden">
