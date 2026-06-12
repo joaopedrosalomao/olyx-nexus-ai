@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { NeuralBackground } from "./NeuralBackground";
 import { DashboardMock } from "./DashboardMock";
+import heroNeural from "@/assets/hero-neural.jpg";
 
 export function Hero() {
   return (
@@ -80,7 +81,19 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="relative"
           >
-            <DashboardMock />
+            <div className="relative overflow-hidden rounded-2xl glass-strong neon-border">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,oklch(0.13_0.015_250)_95%)] z-10 pointer-events-none" />
+              <img
+                src={heroNeural}
+                alt="Núcleo de inteligência artificial OLYX conectando governo, saúde e empresas através de uma rede neural holográfica"
+                width={1920}
+                height={1080}
+                className="w-full h-auto animate-float"
+              />
+              <div className="absolute inset-x-0 bottom-0 z-20 p-4">
+                <DashboardMock />
+              </div>
+            </div>
           </motion.div>
         </div>
       </div>
